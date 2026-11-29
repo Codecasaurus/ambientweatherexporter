@@ -1,2 +1,5 @@
 .idea
 *.iml
+/ambientweatherexporter
+*.tar
+*.tar.gz
