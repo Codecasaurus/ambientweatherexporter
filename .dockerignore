@@ -1,0 +1,10 @@
+.git
+.github
+.gitignore
+.idea
+*.iml
+Dockerfile
+README.md
+LICENSE
+notes.md
+examples/
