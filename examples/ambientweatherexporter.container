@@ -1,0 +1,39 @@
+[Unit]
+Description=Ambient Weather to VictoriaMetrics Bridge
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=ghcr.io/codecasaurus/ambientweatherexporter:main
+AutoUpdate=registry
+PublishPort=8080:8080
+Environment=PORT=8080
+Environment=STATION_NAME=AmbientWeather
+Environment=LOG_LEVEL=info
+Environment=VM_URL=http://victoriametrics:8428/api/v1/import/prometheus
+Environment=QUEUE_SIZE=1000
+# Environment=VM_TIMEOUT=10s
+
+# Bearer token auth via Podman secret (create with: podman secret create vm_auth_token -)
+Secret=vm_auth_token,type=mount,target=/run/secrets/vm_auth_token
+Environment=VM_AUTH_TOKEN_FILE=/run/secrets/vm_auth_token
+
+# Or HTTP Basic Auth via Podman secret (create with: podman secret create vm_password -)
+# Environment=VM_USERNAME=ambientweather
+# Secret=vm_password,type=mount,target=/run/secrets/vm_password
+# Environment=VM_PASSWORD_FILE=/run/secrets/vm_password
+
+ReadOnly=true
+DropCapability=ALL
+NoNewPrivileges=true
+HealthCmd=/ambientweatherexporter -healthcheck
+HealthInterval=30s
+HealthTimeout=3s
+HealthRetries=3
+HealthStartPeriod=5s
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,40 @@
+services:
+  ambientweatherexporter:
+    image: ghcr.io/codecasaurus/ambientweatherexporter:main
+    build: ..
+    container_name: ambientweatherexporter
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      STATION_NAME: "AmbientWeather"
+      LOG_LEVEL: "info"
+      VM_URL: "http://victoriametrics:8428/api/v1/import/prometheus"
+      QUEUE_SIZE: "1000"
+      # VM_TIMEOUT: "10s"
+      # Bearer token auth from mounted secret:
+      VM_AUTH_TOKEN_FILE: "/run/secrets/vm_auth_token"
+      # Or HTTP Basic Auth from mounted secret:
+      # VM_USERNAME: "ambientweather"
+      # VM_PASSWORD_FILE: "/run/secrets/vm_password"
+    secrets:
+      - vm_auth_token
+      # - vm_password
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    healthcheck:
+      test: ["/ambientweatherexporter", "-healthcheck"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+secrets:
+  vm_auth_token:
+    external: true
+  # vm_password:
+  #   external: true
